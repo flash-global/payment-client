@@ -1,38 +1,57 @@
-# Payment Client
+# Service Payment - Client
 
+[![GitHub release](https://img.shields.io/github/release/flash-global/payment-client.svg?style=for-the-badge)](README.md) 
 
-You can use this client to consume the Payment service.
+## Table of contents
+- [Purpose](#purpose)
+- [Requirements](#requirements)
+    - [Runtime](#runtime)
+- [Step by step installation](#step-by-step-installation)
+    - [Initialization](#initialization)
+    - [Settings](#settings)
+    - [Known issues](#known-issues)
+- [Contribution](#contribution)
+- [Link to documentation](#link-to-documentation)
+    - [Examples](#examples)
 
-With this client you can use two kind of transports to send the requests :
+## Purpose
+This client permit to use the `Payment Api`. Thanks to it, you could request the API to :
+* Fetch data
+* Create data
+* Update data
+* Delete data
 
-* Asynchronous transport implemented by `BeanstalkProxyTransport`
-* Synchronous transport implemented by `BasicTransport`
+easily
 
-`BeanstalkProxyTransport` delegates the API consumption to workers by sending payments entities to a Beanstalkd queue.
+## Requirements 
 
-`BasicTransport` uses the classic HTTP layer to send payments synchronously.
+### Runtime
+- PHP 5.5
 
-You can find examples of how to use payment client methods in the examples folder.
+## Step by step Installation
+> for all purposes (development, contribution and production)
 
-# Installation
+### Initialization
+- Cloning repository 
+```git clone https://github.com/flash-global/payment-client.git```
+- Run Composer depedencies installation
+```composer install```
 
-Payer client needs at least PHP 5.5 to work properly.
+### Settings
 
-Add this requirement to your composer.json: "fei/payment-client": : "^1.0"
+Don't forget to set the right `baseUrl` :
 
-Or execute composer.phar require fei/payment-client in your terminal.
-
-If you want use the asynchronous functionality of the Payer client (and we know you want), you need an instance of Beanstalkd which running properly and an instance of api-client-worker.php which will consume the Beanstalk's pipe and forward messages payload to the Payment API:
-
+```php
+<?php 
+$payer = new Payer([Payer::OPTION_BASEURL => 'http://payment.dev:8005']);
+$payer->setTransport(new BasicTransport());
 ```
-Payer Client -> Beanstalkd -> api-client-worker.php -> Payment API server
-```
 
-## Beanstalkd configuration
+#### Beanstalkd configuration
 
 Running Beanstalkd is very simple. However, you must pay attention to the z option which set the maximum job (or message) size in bytes.
 
-## Run `api-client-worker.php`
+#### Run `api-client-worker.php`
 
 You could see below an example of running `api-client-worker.php`:
 
@@ -50,60 +69,19 @@ php /path/to/payment-client/vendor/bin/api-client-worker.php --host 127.0.0.1 --
 
 You can control the api-client-worker.php process by using Supervisor.
 
-# Entities and classes
 
-## Payment entity
+### Known issues
+No known issue at this time.
 
-In addition to traditional `id` and `createdAt` fields, Payment entity has eleven important properties:
+## Contribution
+As FEI Service, designed and made by OpCoding. The contribution workflow will involve both technical teams. Feel free to contribute, to improve features and apply patches, but keep in mind to carefully deal with pull request. Merging must be the product of complete discussions between Flash and OpCoding teams :) 
 
-| Properties    			| Type              |
-|---------------------|-------------------|
-| id            			| `integer`         |
-| uuid          			| `string`          |
-| createdAt     			| `datetime`        |
-| payedAt     				| `datetime`        |
-| expirationDate 			| `datetime`        |
-| status 							| `integer`         |
-| cancellationReason	| `string`         	|
-| requiredPrice       | `float`         	|
-| capturedPrice       | `float`         	|
-| authorizedPayment 	| `integer`         |
-| selectedPayment 		| `integer`         |
-| contexts						| `ArrayCollection` |
-| callbackUrl					| `ArrayCollection` |
+## Link to documentation 
 
-* `uuid` is a string representing a unique identifier of the payment entity
-* `createdAt' represent the creation date
-* `payedAt' represent the date when the payment has been made
-* `expirationDate' represent the date when the payment expires
-* `status` indicate in which status the payment currently is
-* `cancellationReason` is a string representing the reason of the cancellation of the payment
-* `requiredPrice` is a float representing the price required
-* `capturedPrice` is a float representing the price captured
-* `authorizedPayment` is an int that represent the list of the payment authorised (used like binary flags)
-* `selectedPayment` is an integer representing the payment method that has been chosen
-* `contexts` is an ArrayCollection of all the contexts for the entity
-* `callbackUrl` is an array of callbacks url that will be used is some events in the application (when the payment is saved for example). Here are the possible value and purpose of the callback url:
-	* `succeeded` : the url that will be called when an payment authorization successes
-	* `failed` : the url that will be called when an payment authorization failed
-	* `cancelled` : the url that will be called when an payment is cancelled 
+### Examples
+You can test this client easily thanks to the folder [examples](examples)
 
-## Context entity
-
-In addition to traditional `id` field, Context entity has three important properties:
-
-| Properties  | Type        |
-|-------------|-------------|
-| id 					| `integer`   |
-| key     		| `string`    |
-| value 			| `string`    |
-| payment 		| `Payment` 	|
-
-* `key` is a string representing the key of the context
-* `value` is a string representing the value attach to this context
-* `payment` is a Payment entity representing the Payment related to this context
-
-# Basic usage
+Here, an example on how to use example : `php /my/payment-client/folder/examples/retrieve.php` 
 
 In order to consume `Payer` methods, you have to define a new `Payer` instance and set the right transport (Asynchronously or Synchronously).
 
@@ -141,7 +119,7 @@ There are several methods in `Payer` class, all listed in the following table:
 | capture        | `Payment|int $payment, float $reason`  | `intger` |
 | getPaymentLink | `Payment|int|string $payment`  				| `string` |
 
-## Client option
+#### Client option
 
 Only one option is available which can be passed either by the constructor or by calling the `setOptions` method `Payer::setOptions(array $options)`:
 
@@ -151,7 +129,7 @@ Only one option is available which can be passed either by the constructor or by
 
 **Note**: All the examples below are also available in the examples directory.
 
-## Request
+#### Request
 
 You can create new Payment by using the `request()` method of the `Payer` client:
 
@@ -181,7 +159,7 @@ $payment->setExpirationDate(new \DateTime())
 $payment = $payer->request($payment);
 ```
 
-## Update
+#### Update
 
 You can update an existing Payment by using the `update()` method of the `Payer` client:
 
@@ -215,7 +193,7 @@ $payer->update($payment);
 
 ```
 
-## Retrieve
+#### Retrieve
 
 You can retrieve one Payment by using the `retrieve()` method of the `Payer` client that takes one parameter: the `id` the the payment entity OR the `uuid` of the payment.
 
@@ -233,7 +211,7 @@ $payment = $payer->retrieve(1); // retrieve by it's integer id
 $payment = $payer->retrieve('81db1f4e-e938-440a-aae0-95b5994db015'); // retrieve by it's string uuid
 ```
 
-## Search
+#### Search
 
 You can search for payments by using the `search()` method of the `Payer` client that takes a `SearchBuilder` instance.
 
@@ -257,7 +235,7 @@ print_r($payments);
 echo '</pre>';
 ```
 
-## Cancel
+#### Cancel
 
 You can cancel one payment by using the `cancel()` method of the `Payer` client that takes a `Payment` instance (or id) and a `string` for the reason of the cancellation.
 
@@ -274,7 +252,7 @@ $payer->setTransport(new BasicTransport());
 $paymentId = $payer->cancel(1, 'Cancel by an administrator');
 ```
 
-## Reject
+#### Reject
 
 You can reject one payment by using the `reject()` method of the `Payer` client that takes a `Payment` instance (or id) and a `string` for the reason of the cancellation.
 
@@ -291,7 +269,7 @@ $payer->setTransport(new BasicTransport());
 $paymentId = $payer->reject(1, 'Rejected by an administrator');
 ```
 
-## Capture
+#### Capture
 
 You can capture one payment by using the `capture()` method of the `Payer` client that takes a `Payment` instance (or id) and a `float` for the amount to capture.
 
@@ -308,7 +286,7 @@ $payer->setTransport(new BasicTransport());
 $paymentId = $payer->capture(1, 10.36);
 ```
 
-## GetPaymentLink
+#### GetPaymentLink
 
 You can get the public payment link to process a payment by using the `getPaymentLink()` method of the `Payer` client that takes either a `Payment` instance or an id or an uuid.
 
