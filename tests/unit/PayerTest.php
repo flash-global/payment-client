@@ -2,7 +2,7 @@
 namespace Tests\Fei\Service\Payment\Client;
 
 use Codeception\Test\Unit;
-use Codeception\Util\Stub;
+use Codeception\Stub;
 use Fei\ApiClient\RequestDescriptor;
 use Fei\ApiClient\ResponseDescriptor;
 use Fei\ApiClient\Transport\SyncTransportInterface;
@@ -19,6 +19,8 @@ use Guzzle\Http\Exception\BadResponseException;
  */
 class PayerTest extends Unit
 {
+    use \LegacyMockExpectations;
+
     public function testRequest()
     {
         $payer = new Payer();
@@ -28,11 +30,13 @@ class PayerTest extends Unit
         $request1 = new RequestDescriptor();
 
         $transport = $this->createMock(SyncTransportInterface::class);
-        $transport->expects($this->once())->method('send')->withConsecutive(
+        $transport->expects($this->once())->method('send')->with($this->consecutiveArguments(
             [$this->callback(function (RequestDescriptor $requestDescriptor) use (&$request1) {
-                return $request1 = $requestDescriptor;
+                $request1 = $requestDescriptor;
+
+                return true;
             })]
-        )->willReturnOnConsecutiveCalls(
+        ))->willReturnOnConsecutiveCalls(
             (new ResponseDescriptor())->setBody(1)
         );
         $payer->setTransport($transport);
@@ -51,11 +55,13 @@ class PayerTest extends Unit
         $request1 = new RequestDescriptor();
 
         $transport = $this->createMock(SyncTransportInterface::class);
-        $transport->expects($this->once())->method('send')->withConsecutive(
+        $transport->expects($this->once())->method('send')->with($this->consecutiveArguments(
             [$this->callback(function (RequestDescriptor $requestDescriptor) use (&$request1) {
-                return $request1 = $requestDescriptor;
+                $request1 = $requestDescriptor;
+
+                return true;
             })]
-        )->willReturnOnConsecutiveCalls(
+        ))->willReturnOnConsecutiveCalls(
             (new ResponseDescriptor())->setBody(1)
         );
         $payer->setTransport($transport);
@@ -78,11 +84,13 @@ class PayerTest extends Unit
         $request1 = new RequestDescriptor();
 
         $transport = $this->createMock(SyncTransportInterface::class);
-        $transport->expects($this->once())->method('send')->withConsecutive(
+        $transport->expects($this->once())->method('send')->with($this->consecutiveArguments(
             [$this->callback(function (RequestDescriptor $requestDescriptor) use (&$request1) {
-                return $request1 = $requestDescriptor;
+                $request1 = $requestDescriptor;
+
+                return true;
             })]
-        )->willReturnOnConsecutiveCalls(
+        ))->willReturnOnConsecutiveCalls(
             (new ResponseDescriptor())->setBody(json_encode([
                 "data" => [
                     "id" => $payment->getId(),
@@ -125,11 +133,13 @@ class PayerTest extends Unit
         $request1 = new RequestDescriptor();
 
         $transport = $this->createMock(SyncTransportInterface::class);
-        $transport->expects($this->once())->method('send')->withConsecutive(
+        $transport->expects($this->once())->method('send')->with($this->consecutiveArguments(
             [$this->callback(function (RequestDescriptor $requestDescriptor) use (&$request1) {
-                return $request1 = $requestDescriptor;
+                $request1 = $requestDescriptor;
+
+                return true;
             })]
-        )->willReturnOnConsecutiveCalls(
+        ))->willReturnOnConsecutiveCalls(
             (new ResponseDescriptor())->setBody(json_encode([
                 'payments' => [ $payment->toArray() ]
             ]))
@@ -143,8 +153,8 @@ class PayerTest extends Unit
 
     public function testCancel()
     {
-        $payer = Stub::make(Payer::class, [
-            'updateStatusWithReason' => Stub::once(function () {
+        $payer = $this->make(Payer::class, [
+            'updateStatusWithReason' => \Codeception\Stub\Expected::once(function () {
                 return 1;
             })
         ]);
@@ -156,8 +166,8 @@ class PayerTest extends Unit
 
     public function testReject()
     {
-        $payer = Stub::make(Payer::class, [
-            'updateStatusWithReason' => Stub::once(function () {
+        $payer = $this->make(Payer::class, [
+            'updateStatusWithReason' => \Codeception\Stub\Expected::once(function () {
                 return 1;
             })
         ]);
@@ -173,17 +183,18 @@ class PayerTest extends Unit
 
     public function testSendWhenExceptionOfTypeBadResponseIsThrown()
     {
-        $responseMock = $this->getMockBuilder(ResponseDescriptor::class)->setMethods(['getBody'])->getMock();
-        $responseMock->expects($this->once())->method('getBody')->willReturn(json_encode([
-            'error' => 'Bad response exception',
-            'code' => 500
-        ]));
+        // a real Guzzle exception: its constructor arguments are required and getResponse() is typed
+        $previous = new BadResponseException(
+            'Server error',
+            new \GuzzleHttp\Psr7\Request('GET', 'http://url'),
+            new \GuzzleHttp\Psr7\Response(500, [], json_encode([
+                'error' => 'Bad response exception',
+                'code' => 500
+            ]))
+        );
 
-        $previous = $this->getMockBuilder(BadResponseException::class)->setMethods(['getResponse'])->getMock();
-        $previous->expects($this->once())->method('getResponse')->willReturn($responseMock);
-
-        $payer = Stub::make(Payer::class, [
-            'callSendInParent' => Stub::once(function () use ($previous) {
+        $payer = $this->make(Payer::class, [
+            'callSendInParent' => \Codeception\Stub\Expected::once(function () use ($previous) {
                 throw new \Exception('Exception thrown', 0, $previous);
             })
         ]);
@@ -199,8 +210,8 @@ class PayerTest extends Unit
 
     public function testSendWhenExceptionIsThrown()
     {
-        $payer = Stub::make(Payer::class, [
-            'callSendInParent' => Stub::once(function () {
+        $payer = $this->make(Payer::class, [
+            'callSendInParent' => \Codeception\Stub\Expected::once(function () {
                 throw new \Exception('Exception thrown');
             })
         ]);
@@ -217,7 +228,7 @@ class PayerTest extends Unit
     {
         $respDescriptorMock = $this->getMockBuilder(ResponseDescriptor::class)->getMock();
 
-        $payer = Stub::make(Payer::class, [
+        $payer = $this->make(Payer::class, [
             'callSendInParent' => Stub::consecutive($respDescriptorMock, 'fake-result')
         ]);
 
@@ -244,11 +255,13 @@ class PayerTest extends Unit
         $request1 = new RequestDescriptor();
 
         $transport = $this->createMock(SyncTransportInterface::class);
-        $transport->expects($this->once())->method('send')->withConsecutive(
+        $transport->expects($this->once())->method('send')->with($this->consecutiveArguments(
             [$this->callback(function (RequestDescriptor $requestDescriptor) use (&$request1) {
-                return $request1 = $requestDescriptor;
+                $request1 = $requestDescriptor;
+
+                return true;
             })]
-        )->willReturnOnConsecutiveCalls(
+        ))->willReturnOnConsecutiveCalls(
             (new ResponseDescriptor())->setBody(json_encode(1))
         );
         $payer->setTransport($transport);
@@ -272,11 +285,13 @@ class PayerTest extends Unit
         $request1 = new RequestDescriptor();
 
         $transport = $this->createMock(SyncTransportInterface::class);
-        $transport->expects($this->once())->method('send')->withConsecutive(
+        $transport->expects($this->once())->method('send')->with($this->consecutiveArguments(
             [$this->callback(function (RequestDescriptor $requestDescriptor) use (&$request1) {
-                return $request1 = $requestDescriptor;
+                $request1 = $requestDescriptor;
+
+                return true;
             })]
-        )->willReturnOnConsecutiveCalls(
+        ))->willReturnOnConsecutiveCalls(
             (new ResponseDescriptor())->setBody(json_encode('http://fake-url'))
         );
         $payer->setTransport($transport);
@@ -297,7 +312,7 @@ class PayerTest extends Unit
             'requiredPrice' => 15
         ]);
 
-        $payer = Stub::make(Payer::class, [
+        $payer = $this->make(Payer::class, [
             'send' => true,
             'getTransport' => true,
         ]);

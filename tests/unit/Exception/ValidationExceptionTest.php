@@ -6,6 +6,8 @@ use Fei\Service\Payment\Client\Exception\ValidationException;
 
 class ValidationExceptionTest extends Unit
 {
+    use \LegacyAttributeAssertions;
+
     public function testErrorsAccessors()
     {
         $exception = new ValidationException();
