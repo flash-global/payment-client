@@ -2,3 +2,5 @@ vendor/
 tests/_output/*
 docker
 docker-compose.yml
+tests/_support/_generated
+composer.lock

@@ -9,10 +9,12 @@ use Fei\Service\Payment\Client\Utils\Builder\SearchBuilder;
 
 class StatusTest extends Unit
 {
+    use \LegacyAttributeAssertions;
+
     public function testBuild()
     {
         $searchBuilder = $this->getMockBuilder(SearchBuilder::class)
-            ->setMethods(['getParams', 'SetParams'])
+            ->onlyMethods(['getParams', 'SetParams'])
             ->getMock();
 
         $searchBuilder->expects($this->once())->method('getParams')->willReturn([]);

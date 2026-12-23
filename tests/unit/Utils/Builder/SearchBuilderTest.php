@@ -10,6 +10,8 @@ use Fei\Service\Payment\Client\Utils\Builder\SearchBuilder;
 
 class SearchBuilderTest extends Unit
 {
+    use \LegacyAttributeAssertions;
+
     public function testUuid()
     {
         $builder = new SearchBuilder();

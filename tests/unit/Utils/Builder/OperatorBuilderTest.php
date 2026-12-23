@@ -7,15 +7,17 @@ use Fei\Service\Payment\Client\Utils\Builder\SearchBuilder;
 
 class OperatorBuilderTest extends Unit
 {
+    use \LegacyAttributeAssertions;
+
     public function testLike()
     {
-        $builder = $this->getMockBuilder(SearchBuilder::class)->setMethods(['build'])->getMock();
+        $builder = $this->getMockBuilder(SearchBuilder::class)->onlyMethods([])->getMock();
 
-        /** @var OperatorBuilder|\PHPUnit_Framework_MockObject_MockObject $operatorBuilder */
-        $operatorBuilder = $this->getMockBuilder(OperatorBuilder::class)
+        /** @var OperatorBuilder|\PHPUnit\Framework\MockObject\MockObject $operatorBuilder */
+        $operatorBuilder = $this->getMockBuilder(\ConcreteOperatorBuilder::class)
             ->setConstructorArgs([$builder])
-            ->setMethods(['build'])
-            ->getMockForAbstractClass();
+            ->onlyMethods(['build'])
+            ->getMock();
 
         $operatorBuilder->expects($this->once())->method('build')->with('%str%', 'LIKE')->willReturn(true);
 
@@ -24,13 +26,13 @@ class OperatorBuilderTest extends Unit
 
     public function testBeginsWith()
     {
-        $builder = $this->getMockBuilder(SearchBuilder::class)->setMethods(['build'])->getMock();
+        $builder = $this->getMockBuilder(SearchBuilder::class)->onlyMethods([])->getMock();
 
-        /** @var OperatorBuilder|\PHPUnit_Framework_MockObject_MockObject $operatorBuilder */
-        $operatorBuilder = $this->getMockBuilder(OperatorBuilder::class)
+        /** @var OperatorBuilder|\PHPUnit\Framework\MockObject\MockObject $operatorBuilder */
+        $operatorBuilder = $this->getMockBuilder(\ConcreteOperatorBuilder::class)
             ->setConstructorArgs([$builder])
-            ->setMethods(['build'])
-            ->getMockForAbstractClass();
+            ->onlyMethods(['build'])
+            ->getMock();
 
         $operatorBuilder->expects($this->once())->method('build')->with('str%', 'LIKE')->willReturn(true);
 
@@ -39,13 +41,13 @@ class OperatorBuilderTest extends Unit
 
     public function testEndsWith()
     {
-        $builder = $this->getMockBuilder(SearchBuilder::class)->setMethods(['build'])->getMock();
+        $builder = $this->getMockBuilder(SearchBuilder::class)->onlyMethods([])->getMock();
 
-        /** @var OperatorBuilder|\PHPUnit_Framework_MockObject_MockObject $operatorBuilder */
-        $operatorBuilder = $this->getMockBuilder(OperatorBuilder::class)
+        /** @var OperatorBuilder|\PHPUnit\Framework\MockObject\MockObject $operatorBuilder */
+        $operatorBuilder = $this->getMockBuilder(\ConcreteOperatorBuilder::class)
             ->setConstructorArgs([$builder])
-            ->setMethods(['build'])
-            ->getMockForAbstractClass();
+            ->onlyMethods(['build'])
+            ->getMock();
 
         $operatorBuilder->expects($this->once())->method('build')->with('%str', 'LIKE')->willReturn(true);
 
@@ -54,13 +56,13 @@ class OperatorBuilderTest extends Unit
 
     public function testEqual()
     {
-        $builder = $this->getMockBuilder(SearchBuilder::class)->setMethods(['build'])->getMock();
+        $builder = $this->getMockBuilder(SearchBuilder::class)->onlyMethods([])->getMock();
 
-        /** @var OperatorBuilder|\PHPUnit_Framework_MockObject_MockObject $operatorBuilder */
-        $operatorBuilder = $this->getMockBuilder(OperatorBuilder::class)
+        /** @var OperatorBuilder|\PHPUnit\Framework\MockObject\MockObject $operatorBuilder */
+        $operatorBuilder = $this->getMockBuilder(\ConcreteOperatorBuilder::class)
             ->setConstructorArgs([$builder])
-            ->setMethods(['build'])
-            ->getMockForAbstractClass();
+            ->onlyMethods(['build'])
+            ->getMock();
 
         $operatorBuilder->expects($this->once())->method('build')->with('str', '=')->willReturn(true);
 
@@ -69,13 +71,13 @@ class OperatorBuilderTest extends Unit
 
     public function testIn()
     {
-        $builder = $this->getMockBuilder(SearchBuilder::class)->setMethods(['build'])->getMock();
+        $builder = $this->getMockBuilder(SearchBuilder::class)->onlyMethods([])->getMock();
 
-        /** @var OperatorBuilder|\PHPUnit_Framework_MockObject_MockObject $operatorBuilder */
-        $operatorBuilder = $this->getMockBuilder(OperatorBuilder::class)
+        /** @var OperatorBuilder|\PHPUnit\Framework\MockObject\MockObject $operatorBuilder */
+        $operatorBuilder = $this->getMockBuilder(\ConcreteOperatorBuilder::class)
             ->setConstructorArgs([$builder])
-            ->setMethods(['build'])
-            ->getMockForAbstractClass();
+            ->onlyMethods(['build'])
+            ->getMock();
 
         $operatorBuilder->expects($this->once())->method('build')->with(['str', 'str2'], 'IN')->willReturn(true);
 
@@ -86,10 +88,11 @@ class OperatorBuilderTest extends Unit
     {
         $builder = $this->getMockBuilder(SearchBuilder::class)->getMock();
 
-        /** @var OperatorBuilder|\PHPUnit_Framework_MockObject_MockObject $operatorBuilder */
-        $operatorBuilder = $this->getMockBuilder(OperatorBuilder::class)
+        /** @var OperatorBuilder|\PHPUnit\Framework\MockObject\MockObject $operatorBuilder */
+        $operatorBuilder = $this->getMockBuilder(\ConcreteOperatorBuilder::class)
             ->setConstructorArgs([$builder])
-            ->getMockForAbstractClass();
+            ->onlyMethods([])
+            ->getMock();
 
         $operatorBuilder->setInCache(['cache']);
 
