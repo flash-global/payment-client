@@ -29,12 +29,10 @@
             "url": "https://github.com/flash-global/payment-common.git"
         }
     ],
-    "minimum-stability": "dev",
-    "prefer-stable": true,
     "require": {
         "php": "^8.4",
-        "fei/api-client": "dev-migration-php-8.5",
-        "fei/payment-common": "dev-migration-php-8.5"
+        "fei/api-client": "^3.0",
+        "fei/payment-common": "^3.0"
     },
     "require-dev": {
         "codeception/codeception": "^5.1",
